@@ -1,4 +1,5 @@
-const supabase = window.supabase.createClient(window.AVALONE_SUPABASE_URL, window.AVALONE_SUPABASE_KEY);
+const supabaseLib = window.supabase;
+const supabase = supabaseLib?.createClient ? supabaseLib.createClient(window.AVALONE_SUPABASE_URL, window.AVALONE_SUPABASE_KEY) : null;
 const $=id=>document.getElementById(id);
 let db={players:[],guilds:[],matches:[]}, session=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -28,12 +29,11 @@ function render(){
 }
 function updatePreview(){ $('pLeft').textContent=$('ovLeft').selectedOptions[0]?.textContent||'УЧАСТНИК 1';$('pRight').textContent=$('ovRight').selectedOptions[0]?.textContent||'УЧАСТНИК 2';$('pScore').textContent=`${$('ovLS').value||0} : ${$('ovRS').value||0}`;$('preview').style.setProperty('--scale',Number($('ovScale').value)/100);$('preview').className='preview theme-'+$('ovTheme').value; }
 function requireAuth(){if(!session){notice('Сначала войди в аккаунт стримера.');$('authDialog').showModal();return false}return true}
-$('authButton').onclick=()=>$('authDialog').showModal();
-$('authForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);const {data,error}=await supabase.auth.signInWithPassword({email:f.get('email'),password:f.get('password')});if(error)return notice(error.message);session=data.session;$('authDialog').close();authUI();notice('Вход выполнен.');};
-$('signUpButton').onclick=async()=>{const f=new FormData($('authForm'));const {data,error}=await supabase.auth.signUp({email:f.get('email'),password:f.get('password')});if(error)return notice(error.message);notice(data.session?'Аккаунт создан.':'Проверь почту и подтверди регистрацию.');};
+$('authButton').onclick=()=>{if(session){supabase.auth.signOut().then(()=>{session=null;authUI()});}else{$('authDialog').showModal();}};
+$('authForm').onsubmit=async e=>{e.preventDefault();if(!supabase)return notice('Не загрузилась библиотека авторизации. Обнови страницу или проверь интернет.');const f=new FormData(e.target);const {data,error}=await supabase.auth.signInWithPassword({email:f.get('email'),password:f.get('password')});if(error)return notice(error.message);session=data.session;$('authDialog').close();authUI();notice('Вход выполнен.');};
+$('signUpButton').onclick=async()=>{if(!supabase)return notice('Не загрузилась библиотека авторизации. Обнови страницу или проверь интернет.');const f=new FormData($('authForm')); const {data,error}=await supabase.auth.signUp({email:f.get('email'),password:f.get('password')});if(error)return notice(error.message);notice(data.session?'Аккаунт создан.':'Проверь почту и подтверди регистрацию.');};
 async function authUI(){ $('authStatus').textContent=session?'Вход выполнен':'Не выполнен вход';$('authButton').textContent=session?'Выйти':'Войти / Регистрация';}
-$('authButton').addEventListener('click',async()=>{if(session){await supabase.auth.signOut();session=null;authUI()}});
-supabase.auth.onAuthStateChange((_event,s)=>{session=s;authUI()});
+if(supabase){supabase.auth.onAuthStateChange((_event,s)=>{session=s;authUI()});} else { $('authStatus').textContent='Нет подключения к системе'; }
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 $('openPlayer').onclick=()=>requireAuth()&&$('playerDialog').showModal();
 $('openGuild').onclick=()=>requireAuth()&&$('guildDialog').showModal();
@@ -54,5 +54,5 @@ $('matchForm').onsubmit=async e=>{e.preventDefault();if(!requireAuth())return;co
 };
 ['ovLeft','ovRight','ovLS','ovRS','ovScale','ovTheme'].forEach(k=>$(k).addEventListener('input',updatePreview));
 $('saveOverlay').onclick=()=>{localStorage.setItem('avalone_overlay_v4',JSON.stringify({left:$('ovLeft').value,right:$('ovRight').value,leftName:$('ovLeft').selectedOptions[0]?.textContent||'УЧАСТНИК 1',rightName:$('ovRight').selectedOptions[0]?.textContent||'УЧАСТНИК 2',ls:$('ovLS').value,rs:$('ovRS').value,scale:$('ovScale').value,theme:$('ovTheme').value}));notice('Настройки оверлея сохранены в этом браузере.')};
-(async()=>{try{await refresh()}catch(e){notice('Ошибка загрузки Supabase: '+e.message)}await authUI();})();
-supabase.channel('avalone-live').on('postgres_changes',{event:'*',schema:'public',table:'players'},()=>refresh()).on('postgres_changes',{event:'*',schema:'public',table:'guilds'},()=>refresh()).on('postgres_changes',{event:'*',schema:'public',table:'matches'},()=>refresh()).subscribe();
+(async()=>{if(!supabase){notice('Не удалось загрузить Supabase. Проверь интернет и обнови страницу.');await authUI();return;}try{await refresh()}catch(e){notice('Ошибка загрузки Supabase: '+e.message)}await authUI();})();
+if(supabase){supabase.channel('avalone-live').on('postgres_changes',{event:'*',schema:'public',table:'players'},()=>refresh()).on('postgres_changes',{event:'*',schema:'public',table:'guilds'},()=>refresh()).on('postgres_changes',{event:'*',schema:'public',table:'matches'},()=>refresh()).subscribe();}
