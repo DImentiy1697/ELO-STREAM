@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AVALONE ELO — Competitive Free Fire</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#"><span class="brand-mark">A</span><span>AVALONE <small>ELO SYSTEM</small></span></a>
+  <nav><a href="#players">Гравці</a><a href="#guilds">Гільдії</a><a href="#matches">Матчі</a><a href="#studio">Streamer Studio</a></nav>
+  <span class="season">SEASON 01</span>
+</header>
+<main>
+  <section class="hero">
+    <div><p class="eyebrow">FREE FIRE • COMPETITIVE RANKING</p><h1>Твоя гра.<br><em>Твій рейтинг.</em></h1>
+    <p class="muted lead">Єдина рейтингова система для гравців, гільдій та трансляцій.</p>
+    <div class="hero-actions"><a class="btn primary" href="#players">Переглянути рейтинг</a><a class="btn ghost" href="#studio">Налаштувати оверлей</a></div></div>
+    <div class="hero-card"><div class="live"><i></i> LIVE MATCH PREVIEW</div><div class="versus"><div><b>AVALONE</b><strong>1420</strong><small>ELO</small></div><span>VS</span><div><b>OXFORD</b><strong>1385</strong><small>ELO</small></div></div><div class="score"><span>GUILD WAR</span><b>0 : 2</b><span>DEMO MATCH</span></div></div>
+  </section>
+  <section class="stats">
+    <article><span>ГРАВЦІ</span><b id="playerCount">8</b><small>у рейтингу</small></article>
+    <article><span>ГІЛЬДІЇ</span><b id="guildCount">4</b><small>у рейтингу</small></article>
+    <article><span>МАТЧІ</span><b id="matchCount">3</b><small>демо-історія</small></article>
+    <article><span>СЕЗОН</span><b>01</b><small>відкритий</small></article>
+  </section>
+  <section id="players" class="section">
+    <div class="section-head"><div><p class="eyebrow">INDIVIDUAL RANKING</p><h2>Рейтинг гравців</h2></div><span class="tag">1V1 ELO</span></div>
+    <div class="table-wrap"><table><thead><tr><th>#</th><th>ГРАВЕЦЬ</th><th>ГІЛЬДІЯ</th><th>МАТЧІ</th><th>W / L</th><th>WIN RATE</th><th>ELO</th></tr></thead><tbody id="playersBody"></tbody></table></div>
+  </section>
+  <section id="guilds" class="section">
+    <div class="section-head"><div><p class="eyebrow">GUILD RANKING</p><h2>Рейтинг гільдій</h2></div><span class="tag">TEAM ELO</span></div>
+    <div class="guild-grid" id="guildGrid"></div>
+  </section>
+  <section id="matches" class="section">
+    <div class="section-head"><div><p class="eyebrow">MATCH HISTORY</p><h2>Останні матчі</h2></div><span class="tag">DEMO DATA</span></div>
+    <div id="matchList" class="match-list"></div>
+  </section>
+  <section id="studio" class="section studio">
+    <div class="section-head"><div><p class="eyebrow">BROADCAST TOOLS</p><h2>Streamer Studio</h2><p class="muted">Налаштуй вигляд табло та відкрий окрему сторінку оверлею.</p></div><span class="tag">OBS • PRISM READY</span></div>
+    <div class="studio-layout">
+      <div class="controls">
+        <label>Команда зліва<select id="leftTeam"><option>AVALONE</option><option>OXFORD</option><option>SKYLINE</option><option>ARIZONA</option></select></label>
+        <label>Команда справа<select id="rightTeam"><option>OXFORD</option><option>AVALONE</option><option>SKYLINE</option><option>ARIZONA</option></select></label>
+        <div class="two"><label>Рахунок зліва<input id="leftScore" type="number" min="0" value="0"></label><label>Рахунок справа<input id="rightScore" type="number" min="0" value="0"></label></div>
+        <label>Масштаб <output id="scaleValue">100%</output><input id="scale" type="range" min="60" max="150" value="100"></label>
+        <label>Розташування
+          <select id="position"><option value="bottom">Нижня панель</option><option value="top">Верхня панель</option><option value="center">Центр</option></select>
+        </label>
+        <label>Тема<select id="theme"><option value="purple">Фіолетова</option><option value="blue">Синя</option><option value="mono">Монохромна</option></select></label>
+        <div class="check"><input id="showElo" type="checkbox" checked><label for="showElo">Показувати Elo</label></div>
+        <div class="check"><input id="showScore" type="checkbox" checked><label for="showScore">Показувати рахунок</label></div>
+        <button class="btn primary full" id="saveOverlay">Зберегти налаштування</button>
+        <a class="btn ghost full" target="_blank" href="overlay.html">Відкрити оверлей ↗</a>
+        <p class="hint">Для OBS / PRISM використай URL сторінки overlay.html після розміщення сайту на хостингу. Це демоверсія без серверної синхронізації.</p>
+      </div>
+      <div class="preview-shell"><div class="preview-label">LIVE PREVIEW</div><div id="preview" class="overlay theme-purple"><div class="team"><b id="previewLeft">AVALONE</b><strong class="elo">1420 ELO</strong></div><div class="mid"><small>ЗАРУБА</small><b class="scoreText">0 : 0</b></div><div class="team right"><b id="previewRight">OXFORD</b><strong class="elo">1385 ELO</strong></div></div></div>
+    </div>
+  </section>
+</main>
+<footer><b>AVALONE ELO</b><span>Fan-made prototype • Not affiliated with Garena</span></footer>
+<script src="app.js"></script>
+</body></html>
