@@ -1,14 +1,14 @@
-# AVALONE ELO v3 — исправленная стартовая версия
+# AVALONE ELO — Supabase edition
 
-## Что исправлено
-- Удалены все заранее заполненные вымышленные игроки, гильдии и матчи.
-- Кнопки добавления игрока и гильдии открывают формы и сохраняют записи.
-- Можно добавлять результаты 1v1; Elo меняется сразу по упрощённой формуле Elo.
-- История матчей и таблицы строятся из добавленных пользователем данных.
-- Интерфейс на русском языке.
+Frontend configured for Supabase project:
+- URL: https://meapkszxdnjsfcgzywzf.supabase.co
+- Uses the publishable key in browser code (not a secret key).
+- Shared data requires streamer sign-in. Create accounts via the login dialog.
+- RLS policies from the earlier SQL allow authenticated users to manage rows.
+- No demo data is inserted.
 
-## Важно о данных
-Это фронтенд-прототип. Данные сохраняются в localStorage текущего браузера и не синхронизируются между стримерами или устройствами. Для общей базы AVALONE ELO нужно отдельно подключить Supabase: создать проект, таблицы, авторизацию, политики доступа и API. Не публикуйте секретные ключи в GitHub Pages.
-
-## Размещение
-Замените файлы в GitHub-репозитории файлами из этого архива. `index.html` должен находиться в корне репозитория.
+IMPORTANT:
+1. In Supabase, enable Realtime for `players`, `guilds`, and `matches` if live updates do not arrive.
+2. Current match flow writes the match and then updates both player records and rating history from the browser. For production integrity, move this into a Postgres RPC/transaction and add streamer roles/audit controls.
+3. Overlay settings currently remain browser-local; this version does not yet sync OBS/PRISM overlay settings across devices.
+4. Supabase Auth email confirmation may require checking email after sign-up.
