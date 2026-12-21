@@ -5,6 +5,8 @@ let db={players:[],guilds:[],matches:[]}, session=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>crypto.randomUUID();
 function notice(m){alert(m)}
+function openDialog(id){const d=$(id); if(!d)return; if(typeof d.showModal==='function'){try{d.showModal();return;}catch(e){}} d.setAttribute('open',''); d.classList.add('dialog-fallback-open');}
+function closeDialog(d){if(!d)return; if(typeof d.close==='function' && d.open){try{d.close();return;}catch(e){}} d.removeAttribute('open'); d.classList.remove('dialog-fallback-open');}
 function fillSelect(el,items,placeholder){el.innerHTML=items.length?items.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join(''):`<option value="">${placeholder}</option>`}
 async function refresh(){
  const [p,g,m]=await Promise.all([
@@ -28,18 +30,18 @@ function render(){
  const opts=[...db.players,...db.guilds];fillSelect($('ovLeft'),opts,'Нет участников');fillSelect($('ovRight'),opts,'Нет участников');updatePreview();
 }
 function updatePreview(){ $('pLeft').textContent=$('ovLeft').selectedOptions[0]?.textContent||'УЧАСТНИК 1';$('pRight').textContent=$('ovRight').selectedOptions[0]?.textContent||'УЧАСТНИК 2';$('pScore').textContent=`${$('ovLS').value||0} : ${$('ovRS').value||0}`;$('preview').style.setProperty('--scale',Number($('ovScale').value)/100);$('preview').className='preview theme-'+$('ovTheme').value; }
-function requireAuth(){if(!session){notice('Сначала войди в аккаунт стримера.');$('authDialog').showModal();return false}return true}
-$('authButton').onclick=()=>{if(session){supabase.auth.signOut().then(()=>{session=null;authUI()});}else{$('authDialog').showModal();}};
-$('authForm').onsubmit=async e=>{e.preventDefault();if(!supabase)return notice('Не загрузилась библиотека авторизации. Обнови страницу или проверь интернет.');const f=new FormData(e.target);const {data,error}=await supabase.auth.signInWithPassword({email:f.get('email'),password:f.get('password')});if(error)return notice(error.message);session=data.session;$('authDialog').close();authUI();notice('Вход выполнен.');};
+function requireAuth(){if(!session){notice('Сначала войди в аккаунт стримера.');openDialog('authDialog');return false}return true}
+$('authButton').onclick=()=>{if(session){supabase.auth.signOut().then(()=>{session=null;authUI()});}else{openDialog('authDialog');}};
+$('authForm').onsubmit=async e=>{e.preventDefault();if(!supabase)return notice('Не загрузилась библиотека авторизации. Обнови страницу или проверь интернет.');const f=new FormData(e.target);const {data,error}=await supabase.auth.signInWithPassword({email:f.get('email'),password:f.get('password')});if(error)return notice(error.message);session=data.session;closeDialog($('authDialog'));authUI();notice('Вход выполнен.');};
 $('signUpButton').onclick=async()=>{if(!supabase)return notice('Не загрузилась библиотека авторизации. Обнови страницу или проверь интернет.');const f=new FormData($('authForm')); const {data,error}=await supabase.auth.signUp({email:f.get('email'),password:f.get('password')});if(error)return notice(error.message);notice(data.session?'Аккаунт создан.':'Проверь почту и подтверди регистрацию.');};
 async function authUI(){ $('authStatus').textContent=session?'Вход выполнен':'Не выполнен вход';$('authButton').textContent=session?'Выйти':'Войти / Регистрация';}
 if(supabase){supabase.auth.onAuthStateChange((_event,s)=>{session=s;authUI()});} else { $('authStatus').textContent='Нет подключения к системе'; }
-document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
-$('openPlayer').onclick=()=>requireAuth()&&$('playerDialog').showModal();
-$('openGuild').onclick=()=>requireAuth()&&$('guildDialog').showModal();
-$('openMatch').onclick=()=>{if(!requireAuth())return;if(db.players.length<2)return notice('Для матча добавь минимум двух игроков.');$('matchDialog').showModal()};
-$('guildForm').onsubmit=async e=>{e.preventDefault();if(!requireAuth())return;const f=new FormData(e.target),name=String(f.get('name')).trim();const {error}=await supabase.from('guilds').insert({name,elo:Number(f.get('elo'))});if(error)return notice(error.message);e.target.reset();$('guildDialog').close();await refresh()};
-$('playerForm').onsubmit=async e=>{e.preventDefault();if(!requireAuth())return;const f=new FormData(e.target);const {error}=await supabase.from('players').insert({nickname:String(f.get('name')).trim(),guild_id:f.get('guild')||null,elo:Number(f.get('elo'))});if(error)return notice(error.message);e.target.reset();$('playerDialog').close();await refresh()};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>closeDialog(b.closest('dialog')));
+$('openPlayer').onclick=()=>requireAuth()&&openDialog('playerDialog');
+$('openGuild').onclick=()=>requireAuth()&&openDialog('guildDialog');
+$('openMatch').onclick=()=>{if(!requireAuth())return;if(db.players.length<2)return notice('Для матча добавь минимум двух игроков.');openDialog('matchDialog')};
+$('guildForm').onsubmit=async e=>{e.preventDefault();if(!requireAuth())return;const f=new FormData(e.target),name=String(f.get('name')).trim();const {error}=await supabase.from('guilds').insert({name,elo:Number(f.get('elo'))});if(error)return notice(error.message);e.target.reset();closeDialog($('guildDialog'));await refresh()};
+$('playerForm').onsubmit=async e=>{e.preventDefault();if(!requireAuth())return;const f=new FormData(e.target);const {error}=await supabase.from('players').insert({nickname:String(f.get('name')).trim(),guild_id:f.get('guild')||null,elo:Number(f.get('elo'))});if(error)return notice(error.message);e.target.reset();closeDialog($('playerDialog'));await refresh()};
 $('matchForm').onsubmit=async e=>{e.preventDefault();if(!requireAuth())return;const f=new FormData(e.target),w=db.players.find(p=>p.id===f.get('winner')),l=db.players.find(p=>p.id===f.get('loser'));if(!w||!l||w.id===l.id)return notice('Выбери двух разных игроков.');
  const expected=1/(1+Math.pow(10,(l.elo-w.elo)/400)),change=Math.max(1,Math.round(32*(1-expected))),newW=w.elo+change,newL=Math.max(0,l.elo-change);
  const {data:match,error:me}=await supabase.from('matches').insert({player1_id:w.id,player2_id:l.id,winner_id:w.id,score1:Number(f.get('winnerScore')),score2:Number(f.get('loserScore')),created_by:session.user.id}).select().single();
@@ -50,7 +52,7 @@ $('matchForm').onsubmit=async e=>{e.preventDefault();if(!requireAuth())return;co
   supabase.from('rating_history').insert([{player_id:w.id,match_id:match.id,old_elo:w.elo,new_elo:newW},{player_id:l.id,match_id:match.id,old_elo:l.elo,new_elo:newL}])
  ]);
  const failed=updates.find(x=>x.error);if(failed)return notice('Матч записан, но обновление рейтинга требует исправления: '+failed.error.message);
- e.target.reset();$('matchDialog').close();await refresh();notice(`Рейтинг обновлён: ${w.name} +${change}, ${l.name} −${change}`);
+ e.target.reset();closeDialog($('matchDialog'));await refresh();notice(`Рейтинг обновлён: ${w.name} +${change}, ${l.name} −${change}`);
 };
 ['ovLeft','ovRight','ovLS','ovRS','ovScale','ovTheme'].forEach(k=>$(k).addEventListener('input',updatePreview));
 $('saveOverlay').onclick=()=>{localStorage.setItem('avalone_overlay_v4',JSON.stringify({left:$('ovLeft').value,right:$('ovRight').value,leftName:$('ovLeft').selectedOptions[0]?.textContent||'УЧАСТНИК 1',rightName:$('ovRight').selectedOptions[0]?.textContent||'УЧАСТНИК 2',ls:$('ovLS').value,rs:$('ovRS').value,scale:$('ovScale').value,theme:$('ovTheme').value}));notice('Настройки оверлея сохранены в этом браузере.')};
