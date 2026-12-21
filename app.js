@@ -1,68 +1,36 @@
-
-/* AVALONE diagnostic: visible runtime and resource error reporting */
+/* AVALONE visible diagnostics */
 (function () {
-  let panel;
-  function showDiagnostic(message, detail) {
+  function report(title, detail) {
     try {
+      let panel = document.getElementById('avalone-error-panel');
       if (!panel) {
         panel = document.createElement('div');
-        panel.id = 'avalone-diagnostic';
-        panel.style.cssText = [
-          'position:fixed','left:10px','right:10px','bottom:10px','z-index:2147483647',
-          'max-height:38vh','overflow:auto','padding:12px 14px',
-          'background:#2b1018','color:#fff','border:1px solid #ff7185',
-          'border-radius:8px','font:12px/1.45 Arial,sans-serif',
-          'white-space:pre-wrap','overflow-wrap:anywhere',
-          'box-shadow:0 4px 24px #0009'
-        ].join(';');
-        const close = document.createElement('button');
-        close.type = 'button';
-        close.textContent = 'Закрыть';
-        close.style.cssText = 'float:right;margin-left:12px;padding:5px 9px';
-        close.addEventListener('click', () => panel.remove());
-        panel.appendChild(close);
-        const heading = document.createElement('b');
-        heading.textContent = 'AVALONE ELO — обнаружена ошибка';
-        panel.appendChild(heading);
-        const body = document.createElement('div');
-        body.id = 'avalone-diagnostic-message';
-        body.style.marginTop = '7px';
-        panel.appendChild(body);
+        panel.id = 'avalone-error-panel';
+        panel.style.cssText = 'position:fixed;z-index:2147483647;left:8px;right:8px;bottom:8px;max-height:35vh;overflow:auto;background:#35131c;color:#fff;border:1px solid #ff7185;border-radius:9px;padding:12px;font:13px/1.4 Arial;white-space:pre-wrap;overflow-wrap:anywhere';
         document.body.appendChild(panel);
       }
-      const body = panel.querySelector('#avalone-diagnostic-message');
-      const line = document.createElement('div');
-      line.textContent = message + (detail ? '\n' + detail : '');
-      line.style.cssText = 'border-top:1px solid #74404a;padding-top:6px;margin-top:6px';
-      body.appendChild(line);
+      const row = document.createElement('div');
+      row.textContent = title + (detail ? '\n' + detail : '');
+      row.style.marginTop = '6px';
+      panel.appendChild(row);
     } catch (_) {}
   }
-
-  window.addEventListener('error', function (event) {
-    const target = event.target;
-    if (target && target !== window) {
-      const failedUrl = target.src || target.href || 'неизвестный ресурс';
-      showDiagnostic('Не удалось загрузить ресурс:', failedUrl);
-      return;
-    }
-    showDiagnostic(
-      event.message || 'JavaScript error',
-      (event.filename || '') + (event.lineno ? ':' + event.lineno : '') +
-      (event.colno ? ':' + event.colno : '')
-    );
+  window.addEventListener('error', e => {
+    if (e.target && e.target !== window) report('Не загрузился файл:', e.target.src || e.target.href || 'ресурс');
+    else report('JavaScript error:', e.message + ' ' + (e.filename || '') + ':' + (e.lineno || ''));
   }, true);
-
-  window.addEventListener('unhandledrejection', function (event) {
-    const reason = event.reason;
-    showDiagnostic(
-      'Необработанная ошибка операции:',
-      reason && (reason.stack || reason.message) ? (reason.stack || reason.message) : String(reason)
-    );
+  window.addEventListener('unhandledrejection', e => {
+    const r = e.reason;
+    report('Ошибка операции:', r && (r.stack || r.message) || String(r));
   });
-
-  window.AVALONE_DIAGNOSTIC_OK = true;
+  window.addEventListener('DOMContentLoaded', () => {
+    setTimeout(() => {
+      if (!window.AVALONE_APP_STARTED) report('app.js не запустился', 'Проверь, что app.js опубликован в корне репозитория рядом с index.html.');
+    }, 2500);
+  });
 })();
 
+window.AVALONE_APP_STARTED = true;
 const supabaseLib = window.supabase;
 const supabase = supabaseLib?.createClient ? supabaseLib.createClient(window.AVALONE_SUPABASE_URL, window.AVALONE_SUPABASE_KEY) : null;
 const $=id=>document.getElementById(id);
