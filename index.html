@@ -21,8 +21,19 @@
 <script>
 (function(){
  const sources=['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2','https://unpkg.com/@supabase/supabase-js@2'];
- function load(i){if(i>=sources.length){window.AVALONE_SUPABASE_LOAD_ERROR=true;const s=document.createElement('script');s.src='app.js';document.body.appendChild(s);return;}
-  const el=document.createElement('script');el.src=sources[i];el.onload=()=>{const app=document.createElement('script');app.src='app.js';document.body.appendChild(app);};el.onerror=()=>load(i+1);document.head.appendChild(el);
+ function load(i){if(i>=sources.length){
+    window.AVALONE_SUPABASE_LOAD_ERROR=true;
+    const s=document.createElement('script');s.src='app.js';
+    s.onload=()=>{window.AVALONE_APP_LOADED=true;};
+    s.onerror=()=>{window.AVALONE_APP_LOAD_FAILED=true;};
+    document.body.appendChild(s);return;}
+  const el=document.createElement('script');el.src=sources[i];el.onload=()=>{
+    const app=document.createElement('script');
+    app.src='app.js';
+    app.onload=()=>{window.AVALONE_APP_LOADED=true;};
+    app.onerror=()=>{window.AVALONE_APP_LOAD_FAILED=true;};
+    document.body.appendChild(app);
+   };el.onerror=()=>load(i+1);document.head.appendChild(el);
  } load(0);
 })();
 </script>

@@ -12,3 +12,7 @@ IMPORTANT:
 2. Current match flow writes the match and then updates both player records and rating history from the browser. For production integrity, move this into a Postgres RPC/transaction and add streamer roles/audit controls.
 3. Overlay settings currently remain browser-local; this version does not yet sync OBS/PRISM overlay settings across devices.
 4. Supabase Auth email confirmation may require checking email after sign-up.
+
+
+## Диагностика
+При JavaScript-ошибке или сбое загрузки ресурса на странице появится красная панель с подробностями. Скопируй текст ошибки или пришли скриншот этой панели.

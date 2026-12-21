@@ -1,3 +1,68 @@
+
+/* AVALONE diagnostic: visible runtime and resource error reporting */
+(function () {
+  let panel;
+  function showDiagnostic(message, detail) {
+    try {
+      if (!panel) {
+        panel = document.createElement('div');
+        panel.id = 'avalone-diagnostic';
+        panel.style.cssText = [
+          'position:fixed','left:10px','right:10px','bottom:10px','z-index:2147483647',
+          'max-height:38vh','overflow:auto','padding:12px 14px',
+          'background:#2b1018','color:#fff','border:1px solid #ff7185',
+          'border-radius:8px','font:12px/1.45 Arial,sans-serif',
+          'white-space:pre-wrap','overflow-wrap:anywhere',
+          'box-shadow:0 4px 24px #0009'
+        ].join(';');
+        const close = document.createElement('button');
+        close.type = 'button';
+        close.textContent = 'Закрыть';
+        close.style.cssText = 'float:right;margin-left:12px;padding:5px 9px';
+        close.addEventListener('click', () => panel.remove());
+        panel.appendChild(close);
+        const heading = document.createElement('b');
+        heading.textContent = 'AVALONE ELO — обнаружена ошибка';
+        panel.appendChild(heading);
+        const body = document.createElement('div');
+        body.id = 'avalone-diagnostic-message';
+        body.style.marginTop = '7px';
+        panel.appendChild(body);
+        document.body.appendChild(panel);
+      }
+      const body = panel.querySelector('#avalone-diagnostic-message');
+      const line = document.createElement('div');
+      line.textContent = message + (detail ? '\n' + detail : '');
+      line.style.cssText = 'border-top:1px solid #74404a;padding-top:6px;margin-top:6px';
+      body.appendChild(line);
+    } catch (_) {}
+  }
+
+  window.addEventListener('error', function (event) {
+    const target = event.target;
+    if (target && target !== window) {
+      const failedUrl = target.src || target.href || 'неизвестный ресурс';
+      showDiagnostic('Не удалось загрузить ресурс:', failedUrl);
+      return;
+    }
+    showDiagnostic(
+      event.message || 'JavaScript error',
+      (event.filename || '') + (event.lineno ? ':' + event.lineno : '') +
+      (event.colno ? ':' + event.colno : '')
+    );
+  }, true);
+
+  window.addEventListener('unhandledrejection', function (event) {
+    const reason = event.reason;
+    showDiagnostic(
+      'Необработанная ошибка операции:',
+      reason && (reason.stack || reason.message) ? (reason.stack || reason.message) : String(reason)
+    );
+  });
+
+  window.AVALONE_DIAGNOSTIC_OK = true;
+})();
+
 const supabaseLib = window.supabase;
 const supabase = supabaseLib?.createClient ? supabaseLib.createClient(window.AVALONE_SUPABASE_URL, window.AVALONE_SUPABASE_KEY) : null;
 const $=id=>document.getElementById(id);
