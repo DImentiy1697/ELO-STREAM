@@ -1,61 +1,21 @@
 <!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#090b12">
-  <title>AVALONE ELO — Free Fire Ranking</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AVALONE ELO</title><link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="topbar">
-  <a class="brand" href="#top"><span class="brand-mark">A</span><span>AVALONE <small>ELO SYSTEM</small></span></a>
-  <nav><a href="#players">Игроки</a><a href="#guilds">Гильдии</a><a href="#matches">Матчи</a><a href="#studio">Студия стримера</a></nav>
-  <span class="season">GLOBAL RANKING</span>
-</header>
-<main id="top">
-  <section class="hero">
-    <div><p class="eyebrow">FREE FIRE • ЕДИНАЯ РЕЙТИНГОВАЯ СИСТЕМА</p><h1>Твоя игра.<br><em>Твой рейтинг.</em></h1>
-    <p class="muted lead">Общая база игроков и гильдий для стримеров. Добавляй участников, проводи матчи и обновляй ELO.</p>
-    <div class="hero-actions"><a class="btn primary" href="#players">Открыть рейтинг</a><a class="btn ghost" href="#studio">Настроить оверлей</a></div></div>
-    <div class="hero-card"><div class="live"><i></i> LIVE MATCH OVERLAY</div><div class="versus"><div><b>КОМАНДА 1</b><strong>—</strong><small>ELO</small></div><span>VS</span><div><b>КОМАНДА 2</b><strong>—</strong><small>ELO</small></div></div><div class="score"><span>НОВЫЙ СЕЗОН</span><b>0 : 0</b><span>ОЖИДАНИЕ МАТЧА</span></div></div>
-  </section>
-  <section class="stats">
-    <article><span>ИГРОКИ</span><b id="playerCount">0</b><small>в общей базе этого браузера</small></article>
-    <article><span>ГИЛЬДИИ</span><b id="guildCount">0</b><small>в общей базе этого браузера</small></article>
-    <article><span>МАТЧИ</span><b id="matchCount">0</b><small>сохранено результатов</small></article>
-    <article><span>СТАРТОВЫЙ ELO</span><b>1000</b><small>для новых участников</small></article>
-  </section>
-  <section id="players" class="section">
-    <div class="section-head"><div><p class="eyebrow">INDIVIDUAL RANKING</p><h2>Рейтинг игроков</h2></div><span class="tag">1 VS 1</span></div>
-    <div class="toolbar"><input id="playerSearch" placeholder="Поиск игрока или гильдии..."><button class="btn primary" id="openPlayer">+ Добавить игрока</button></div>
-    <div class="table-wrap"><table><thead><tr><th>#</th><th>ИГРОК</th><th>ГИЛЬДИЯ</th><th>МАТЧИ</th><th>ПОБЕДЫ / ПОРАЖЕНИЯ</th><th>WIN RATE</th><th>ELO</th></tr></thead><tbody id="playersBody"></tbody></table><div id="playersEmpty" class="empty">Пока нет игроков. Добавь первого участника, чтобы начать рейтинг.</div></div>
-  </section>
-  <section id="guilds" class="section">
-    <div class="section-head"><div><p class="eyebrow">GUILD RANKING</p><h2>Рейтинг гильдий</h2></div><button class="btn primary" id="openGuild">+ Добавить гильдию</button></div>
-    <div class="guild-grid" id="guildGrid"></div><div id="guildsEmpty" class="empty">Пока нет гильдий. Создай первую гильдию.</div>
-  </section>
-  <section id="matches" class="section">
-    <div class="section-head"><div><p class="eyebrow">MATCH HISTORY</p><h2>История матчей</h2></div><button class="btn primary" id="openMatch">+ Внести результат</button></div>
-    <div id="matchList" class="match-list"></div><div id="matchesEmpty" class="empty">Матчей пока нет. После внесения результата он сразу появится здесь.</div>
-  </section>
-  <section id="studio" class="section studio">
-    <div class="section-head"><div><p class="eyebrow">BROADCAST TOOLS</p><h2>Студия стримера</h2><p class="muted">Настрой табло для OBS или PRISM Live. Оверлей открывается отдельной страницей.</p></div><span class="tag">OBS • PRISM LIVE</span></div>
-    <div class="studio-layout"><div class="controls">
-      <label>Левая сторона<select id="leftTeam"></select></label><label>Правая сторона<select id="rightTeam"></select></label>
-      <div class="two"><label>Счёт слева<input id="leftScore" type="number" min="0" value="0"></label><label>Счёт справа<input id="rightScore" type="number" min="0" value="0"></label></div>
-      <label>Масштаб <output id="scaleValue">100%</output><input id="scale" type="range" min="60" max="150" value="100"></label>
-      <label>Положение<select id="position"><option value="bottom">Нижняя панель</option><option value="top">Верхняя панель</option><option value="center">По центру</option></select></label>
-      <label>Цветовая тема<select id="theme"><option value="purple">Фиолетовая</option><option value="blue">Синяя</option><option value="mono">Монохромная</option></select></label>
-      <div class="check"><input id="showElo" type="checkbox" checked><label for="showElo">Показывать ELO</label></div><div class="check"><input id="showScore" type="checkbox" checked><label for="showScore">Показывать счёт</label></div>
-      <button class="btn primary full" id="saveOverlay">Сохранить настройки</button><a class="btn ghost full" href="overlay.html" target="_blank">Открыть страницу оверлея ↗</a>
-      <p class="hint">Для добавления в OBS/PRISM используй ссылку на overlay.html как Browser Source / Webpage.</p>
-    </div><div class="preview-shell"><div class="preview-label">ПРЕДПРОСМОТР</div><div id="preview" class="overlay theme-purple"><div class="team"><b id="previewLeft">КОМАНДА 1</b><strong class="elo">1000 ELO</strong></div><div class="mid"><small>ЗАРУБА</small><b class="scoreText">0 : 0</b></div><div class="team right"><b id="previewRight">КОМАНДА 2</b><strong class="elo">1000 ELO</strong></div></div></div></div>
-  </section>
-  <section class="notice"><b>Важно о текущей версии</b><p>Это локальный прототип: данные сохраняются в браузере на этом устройстве. Для общей онлайн-базы всех стримеров потребуется подключить сервер и базу данных (например, Supabase), а также авторизацию и права доступа.</p></section>
-</main>
-<footer><b>AVALONE ELO</b><span>Fan-made project • Не связан с Garena</span></footer>
-<dialog id="playerDialog"><form method="dialog" id="playerForm"><div class="dialog-head"><h3>Добавить игрока</h3><button class="x" value="cancel" aria-label="Закрыть">×</button></div><label>Игровой ник<input id="playerName" maxlength="24" required placeholder="Например, PlayerOne"></label><label>UID (необязательно)<input id="playerUid" maxlength="24" placeholder="ID игрока Free Fire"></label><label>Гильдия<select id="playerGuild"><option value="">Без гильдии</option></select></label><p class="hint">Новый игрок начнёт с 1000 ELO.</p><div class="dialog-actions"><button class="btn ghost" value="cancel">Отмена</button><button class="btn primary" id="savePlayer" value="default">Добавить</button></div></form></dialog>
-<dialog id="guildDialog"><form method="dialog" id="guildForm"><div class="dialog-head"><h3>Добавить гильдию</h3><button class="x" value="cancel" aria-label="Закрыть">×</button></div><label>Название гильдии<input id="guildName" maxlength="28" required placeholder="Название"></label><label>Тег (необязательно)<input id="guildTag" maxlength="8" placeholder="TAG"></label><p class="hint">Новая гильдия начнёт с 1000 ELO.</p><div class="dialog-actions"><button class="btn ghost" value="cancel">Отмена</button><button class="btn primary" id="saveGuild" value="default">Добавить</button></div></form></dialog>
-<dialog id="matchDialog"><form method="dialog" id="matchForm"><div class="dialog-head"><h3>Внести результат матча</h3><button class="x" value="cancel" aria-label="Закрыть">×</button></div><label>Тип матча<select id="matchType"><option value="player">Игроки — 1 vs 1</option><option value="guild">Гильдии</option></select></label><label>Победитель<select id="matchWinner"></select></label><label>Проигравший<select id="matchLoser"></select></label><div class="two"><label>Счёт победителя<input id="matchWinnerScore" type="number" min="0" value="1" required></label><label>Счёт проигравшего<input id="matchLoserScore" type="number" min="0" value="0" required></label></div><p class="hint">ELO обновится сразу после сохранения. Подтверждение соперника не требуется. Запись останется в истории.</p><div class="dialog-actions"><button class="btn ghost" value="cancel">Отмена</button><button class="btn primary" id="saveMatch" value="default">Сохранить результат</button></div></form></dialog>
+<header class="top"><a class="brand" href="#">◈ AVALONE <small>ELO SYSTEM</small></a><nav><a href="#players">Игроки</a><a href="#guilds">Гильдии</a><a href="#matches">Матчи</a><a href="#stream">Оверлей</a></nav></header>
+<main>
+<section class="hero"><div><p class="eyebrow">FREE FIRE • COMPETITIVE RANKING</p><h1>Твой рейтинг.<br><em>Твоя история.</em></h1><p class="muted">Общая рейтинговая платформа игроков и гильдий.</p></div><div class="hero-panel"><span class="live">● СИСТЕМА ГОТОВА К ЗАПОЛНЕНИЮ</span><h2>Начни с нуля</h2><p class="muted">В базе пока нет игроков, гильдий и матчей.</p></div></section>
+<section class="stats"><article><small>ИГРОКИ</small><b id="playersCount">0</b></article><article><small>ГИЛЬДИИ</small><b id="guildsCount">0</b></article><article><small>МАТЧИ</small><b id="matchesCount">0</b></article></section>
+<section id="players" class="section"><div class="heading"><div><p class="eyebrow">INDIVIDUAL RANKING</p><h2>Рейтинг игроков</h2></div><button class="primary" id="openPlayer">+ Добавить игрока</button></div><div class="tablebox"><table><thead><tr><th>#</th><th>ИГРОК</th><th>ГИЛЬДИЯ</th><th>МАТЧИ</th><th>ПОБЕДЫ</th><th>ПОРАЖЕНИЯ</th><th>ELO</th></tr></thead><tbody id="playersTable"><tr><td colspan="7" class="empty">Пока нет игроков. Добавь первого игрока.</td></tr></tbody></table></div></section>
+<section id="guilds" class="section"><div class="heading"><div><p class="eyebrow">GUILD RANKING</p><h2>Рейтинг гильдий</h2></div><button class="primary" id="openGuild">+ Добавить гильдию</button></div><div id="guildList" class="cards"><p class="empty">Пока нет гильдий. Добавь первую гильдию.</p></div></section>
+<section id="matches" class="section"><div class="heading"><div><p class="eyebrow">MATCH HISTORY</p><h2>Матчи</h2></div><button class="primary" id="openMatch">+ Добавить результат</button></div><div id="matchList" class="matchlist"><p class="empty">История матчей пока пуста.</p></div></section>
+<section id="stream" class="section"><div class="heading"><div><p class="eyebrow">BROADCAST</p><h2>Настройки оверлея</h2></div></div><div class="streambox"><p class="muted">Выбери участников матча и настрой табло. Для OBS/PRISM после публикации используй URL файла <b>overlay.html</b>.</p><div class="formgrid"><label>Левая сторона<select id="ovLeft"></select></label><label>Правая сторона<select id="ovRight"></select></label><label>Счёт слева<input id="ovLS" type="number" min="0" value="0"></label><label>Счёт справа<input id="ovRS" type="number" min="0" value="0"></label><label>Масштаб<input id="ovScale" type="range" min="60" max="150" value="100"></label><label>Цвет<select id="ovTheme"><option value="purple">Фиолетовый</option><option value="blue">Синий</option><option value="mono">Монохромный</option></select></label></div><div class="preview" id="preview"> <b id="pLeft">УЧАСТНИК 1</b><strong id="pScore">0 : 0</strong><b id="pRight">УЧАСТНИК 2</b></div><button class="primary" id="saveOverlay">Сохранить настройки оверлея</button><a class="secondary" target="_blank" href="overlay.html">Открыть страницу оверлея ↗</a></div></section>
+</main><footer><b>AVALONE ELO</b><span>Пустая стартовая база • демонстрационные записи отсутствуют</span></footer>
+<dialog id="playerDialog"><form id="playerForm"><h2>Добавить игрока</h2><label>Игровой ник<input name="name" required maxlength="32" placeholder="Ник игрока"></label><label>Игровой ID<input name="gameId" maxlength="32" placeholder="Необязательно"></label><label>Гильдия<select name="guild" id="playerGuild"><option value="">Без гильдии</option></select></label><label>Стартовый Elo<input name="elo" type="number" min="0" value="1000" required></label><div class="actions"><button type="button" class="secondary" data-close>Отмена</button><button class="primary">Добавить</button></div></form></dialog>
+<dialog id="guildDialog"><form id="guildForm"><h2>Добавить гильдию</h2><label>Название гильдии<input name="name" required maxlength="32" placeholder="Название"></label><label>Тег<input name="tag" maxlength="8" placeholder="Тег"></label><label>Стартовый Elo<input name="elo" type="number" min="0" value="1000" required></label><div class="actions"><button type="button" class="secondary" data-close>Отмена</button><button class="primary">Добавить</button></div></form></dialog>
+<dialog id="matchDialog"><form id="matchForm"><h2>Добавить результат 1 на 1</h2><label>Победитель<select name="winner" id="winnerSelect" required></select></label><label>Проигравший<select name="loser" id="loserSelect" required></select></label><label>Счёт победителя<input name="winnerScore" type="number" min="0" value="1" required></label><label>Счёт проигравшего<input name="loserScore" type="number" min="0" value="0" required></label><p class="note">Рейтинг обновится сразу после сохранения. Начальный рейтинг — 1000 Elo. Это локальная версия: данные хранятся в этом браузере.</p><div class="actions"><button type="button" class="secondary" data-close>Отмена</button><button class="primary">Сохранить результат</button></div></form></dialog>
 <script src="app.js"></script>
 </body></html>
